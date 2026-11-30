@@ -84,6 +84,7 @@
         .tab-content.active { display: block; }
         @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
     </style>
+<base target="_blank">
 </head>
 <body class="antialiased selection:bg-[#00B59B] selection:text-[#F3F4D4]">
     <nav class="bg-[#F3F4D4]/95 dark:bg-[#045275]/95 backdrop-blur-md shadow-sm sticky top-0 z-50 border-b border-[#087597]/20 dark:border-[#009693]/30 transition-colors duration-300">
@@ -752,9 +753,9 @@
         function switchClinicMap(clinic) {
             const mapFrame = document.getElementById('clinicMapFrame');
             const urls = {
-                dishna: 'https://maps.google.com/maps?q=Dishna,Qena,Egypt&z=15&output=embed',
+                dishna: 'https://maps.google.com/maps?q=26.0447423,32.2422243&z=17&output=embed',
                 naghammadi: 'https://maps.google.com/maps?q=26.1262662,32.4696002&z=17&output=embed',
-                sohag: 'https://maps.google.com/maps?q=Sohag,Egypt&z=15&output=embed'
+                sohag: 'https://maps.google.com/maps?q=26.5608206,31.7177984&z=17&output=embed'
             };
             mapFrame.src = urls[clinic];
 
@@ -772,33 +773,51 @@
         const langLabel = document.getElementById('langLabel');
         const langElements = document.querySelectorAll('.lang-text');
 
+        // Store original Arabic content on first load
+        langElements.forEach(el => {
+            if (!el.hasAttribute('data-ar')) {
+                el.setAttribute('data-ar', el.innerHTML);
+            }
+        });
+
         function toggleLanguage() {
+            console.log('Toggling language from', currentLang);
+
             if (currentLang === 'ar') {
+                // Switch to English
                 document.documentElement.setAttribute('lang', 'en');
                 document.documentElement.setAttribute('dir', 'ltr');
                 document.body.classList.add('lang-en');
                 langLabel.textContent = 'العربية';
-                
+
                 langElements.forEach(el => {
-                    if (el.getAttribute('data-en')) {
-                        el.innerHTML = el.getAttribute('data-en');
+                    const enText = el.getAttribute('data-en');
+                    if (enText) {
+                        el.innerHTML = enText;
                     }
                 });
                 currentLang = 'en';
+                console.log('Switched to English');
             } else {
+                // Switch to Arabic
                 document.documentElement.setAttribute('lang', 'ar');
                 document.documentElement.setAttribute('dir', 'rtl');
                 document.body.classList.remove('lang-en');
                 langLabel.textContent = 'English';
-                
+
                 langElements.forEach(el => {
-                    if (el.getAttribute('data-ar')) {
-                        el.innerHTML = el.getAttribute('data-ar');
+                    const arText = el.getAttribute('data-ar');
+                    if (arText) {
+                        el.innerHTML = arText;
                     }
                 });
                 currentLang = 'ar';
+                console.log('Switched to Arabic');
             }
         }
+
+        // Add event listener to language toggle button
+        document.getElementById('langToggle').addEventListener('click', toggleLanguage);
 
         function openContactModal() {
             const modal = document.getElementById('contactModal');
